@@ -1,0 +1,441 @@
+<div id="atus-day-explorer">
+  <style>
+    #atus-day-explorer .atus-summary,
+    #atus-day-explorer .atus-agenda,
+    #atus-day-explorer .atus-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.9rem;
+      margin-block: 0.75rem;
+    }
+
+    #atus-day-explorer .atus-calendar-shell {
+      display: grid;
+      grid-template-columns: 4.25rem minmax(0, 1fr);
+      align-items: stretch;
+      margin-block: 0.75rem;
+    }
+
+    #atus-day-explorer .atus-time-rail,
+    #atus-day-explorer .atus-calendar {
+      min-height: 72rem;
+      position: relative;
+    }
+
+    #atus-day-explorer .atus-time-rail {
+      color: var(--muted-foreground);
+    }
+
+    #atus-day-explorer .atus-hour {
+      position: absolute;
+      right: 0.55rem;
+      transform: translateY(-50%);
+      white-space: nowrap;
+    }
+
+    #atus-day-explorer .atus-calendar {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(4.166667% - 1px),
+        var(--border) calc(4.166667% - 1px),
+        var(--border) 4.166667%
+      );
+    }
+
+    #atus-day-explorer .atus-event {
+      box-sizing: border-box;
+      left: 0.35rem;
+      right: 0.35rem;
+      min-height: 2px;
+      overflow: hidden;
+      padding: 0.2rem 0.45rem;
+      position: absolute;
+    }
+
+    #atus-day-explorer .atus-event-label,
+    #atus-day-explorer .atus-event-meta {
+      display: block;
+    }
+
+    #atus-day-explorer .atus-event-meta {
+      color: var(--muted-foreground);
+    }
+
+    #atus-day-explorer .atus-event.is-short {
+      padding: 0;
+    }
+
+    #atus-day-explorer .atus-group-work { background: color-mix(in srgb, var(--viz-series-1) 58%, var(--card)); border-left: 0.3rem solid var(--viz-series-1); }
+    #atus-day-explorer .atus-group-care { background: color-mix(in srgb, var(--viz-series-2) 58%, var(--card)); border-left: 0.3rem solid var(--viz-series-2); }
+    #atus-day-explorer .atus-group-personal { background: color-mix(in srgb, var(--viz-series-3) 58%, var(--card)); border-left: 0.3rem solid var(--viz-series-3); }
+    #atus-day-explorer .atus-group-leisure { background: color-mix(in srgb, var(--viz-series-4) 58%, var(--card)); border-left: 0.3rem solid var(--viz-series-4); }
+    #atus-day-explorer .atus-group-out { background: color-mix(in srgb, var(--viz-series-5) 58%, var(--card)); border-left: 0.3rem solid var(--viz-series-5); }
+    #atus-day-explorer .atus-group-other { background: color-mix(in srgb, var(--viz-series-6) 58%, var(--card)); border-left: 0.3rem solid var(--viz-series-6); }
+
+    #atus-day-explorer .atus-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--muted-foreground);
+    }
+
+    #atus-day-explorer .atus-swatch {
+      width: 0.75rem;
+      height: 0.75rem;
+      border-left-width: 0.3rem;
+    }
+
+    #atus-day-explorer .atus-agenda {
+      align-items: stretch;
+      display: grid;
+      gap: 0.35rem;
+      margin-block: 0.75rem;
+    }
+
+    #atus-day-explorer .atus-agenda-item {
+      border-left-width: 0.3rem;
+      padding: 0.35rem 0.55rem;
+    }
+
+    #atus-day-explorer .atus-agenda-time {
+      color: var(--muted-foreground);
+      display: block;
+    }
+
+    @media (max-width: 480px) {
+      #atus-day-explorer .atus-calendar-shell { grid-template-columns: 3.45rem minmax(0, 1fr); }
+      #atus-day-explorer .atus-time-rail,
+      #atus-day-explorer .atus-calendar { min-height: 60rem; }
+      #atus-day-explorer .atus-hour { right: 0.35rem; }
+      #atus-day-explorer .atus-event-meta { display: none; }
+    }
+  </style>
+
+  <div class="viz-controls" aria-label="Browse anonymous activity diaries">
+    <label class="form-label" for="atus-occupation">
+      Occupation
+      <select id="atus-occupation" class="form-select">
+        <option value="all">All occupations</option>
+        <option value="1">Management</option>
+        <option value="2">Business &amp; financial operations</option>
+        <option value="3" selected>Computer &amp; mathematical</option>
+        <option value="4">Architecture &amp; engineering</option>
+        <option value="5">Life, physical &amp; social science</option>
+        <option value="6">Community &amp; social service</option>
+        <option value="7">Legal</option>
+        <option value="8">Education, training &amp; library</option>
+        <option value="9">Arts, design, media &amp; sports</option>
+        <option value="10">Healthcare practitioner &amp; technical</option>
+        <option value="11">Healthcare support</option>
+        <option value="12">Protective service</option>
+        <option value="13">Food preparation &amp; serving</option>
+        <option value="14">Building &amp; grounds maintenance</option>
+        <option value="15">Personal care &amp; service</option>
+        <option value="16">Sales &amp; related</option>
+        <option value="17">Office &amp; administrative support</option>
+        <option value="18">Farming, fishing &amp; forestry</option>
+        <option value="19">Construction &amp; extraction</option>
+        <option value="20">Installation, maintenance &amp; repair</option>
+        <option value="21">Production</option>
+        <option value="22">Transportation &amp; material moving</option>
+      </select>
+    </label>
+    <label class="form-label" for="atus-age">
+      Age
+      <select id="atus-age" class="form-select">
+        <option value="all">All ages</option>
+        <option value="15-29">15–29</option>
+        <option value="30-44">30–44</option>
+        <option value="45-64">45–64</option>
+        <option value="65+">65+</option>
+      </select>
+    </label>
+    <label class="form-label" for="atus-sex">
+      Reported sex
+      <select id="atus-sex" class="form-select">
+        <option value="all">All recorded values</option>
+        <option value="m">Male</option>
+        <option value="f">Female</option>
+      </select>
+    </label>
+    <label class="form-label" for="atus-children">
+      Own household child under 18
+      <select id="atus-children" class="form-select">
+        <option value="all">Either</option>
+        <option value="1">Yes</option>
+        <option value="0">No</option>
+      </select>
+    </label>
+    <label class="form-label" for="atus-day">
+      Diary day
+      <select id="atus-day" class="form-select">
+        <option value="all">Weekday or weekend</option>
+        <option value="w">Weekday</option>
+        <option value="e">Weekend</option>
+      </select>
+    </label>
+    <button id="atus-next" class="btn btn-primary" type="button">Show another matching day</button>
+  </div>
+
+  <div id="atus-status" class="atus-summary" aria-live="polite"></div>
+  <div class="atus-calendar-shell" aria-label="24-hour calendar from 4 AM to 4 AM">
+    <div id="atus-time-rail" class="atus-time-rail text-small" aria-hidden="true"></div>
+    <div id="atus-calendar" class="atus-calendar" role="list" aria-label="Activities arranged in day-calendar order"></div>
+  </div>
+  <div id="atus-details" class="atus-agenda text-small" role="list" aria-label="Detailed activity agenda"></div>
+  <div class="atus-legend text-small" aria-label="Timeline legend">
+    <span class="atus-legend-item"><span class="atus-swatch atus-group-work"></span>Work &amp; education: job, job search, or class</span>
+    <span class="atus-legend-item"><span class="atus-swatch atus-group-care"></span>Household &amp; care: home tasks and care for people</span>
+    <span class="atus-legend-item"><span class="atus-swatch atus-group-personal"></span>Personal care: sleep, grooming, or health</span>
+    <span class="atus-legend-item"><span class="atus-swatch atus-group-leisure"></span>Leisure, social &amp; eating: meals, media, recreation, or social time</span>
+    <span class="atus-legend-item"><span class="atus-swatch atus-group-out"></span>Errands, services &amp; travel: purchases, appointments, services, or travel</span>
+    <span class="atus-legend-item"><span class="atus-swatch atus-group-other"></span>Other: unclassified or incomplete report</span>
+  </div>
+  <p class="text-small text-muted">Each tile gives the detailed ATUS activity where available, plus its six-digit code in the agenda. Source: <a id="atus-source-link" href="https://www.bls.gov/tus/data/datafiles-2024.htm" rel="noreferrer">U.S. Bureau of Labor Statistics, American Time Use Survey 2024 microdata</a>. Anonymous 24-hour diaries; calendar runs 4 AM to 4 AM.</p>
+
+  <script>
+    const atusData = /*__ATUS_DATA__*/;
+    const diaries = atusData.diaries;
+    const root = document.getElementById('atus-day-explorer');
+    const controls = {
+      occupation: root.querySelector('#atus-occupation'),
+      age: root.querySelector('#atus-age'),
+      sex: root.querySelector('#atus-sex'),
+      children: root.querySelector('#atus-children'),
+      day: root.querySelector('#atus-day'),
+      next: root.querySelector('#atus-next'),
+    };
+    const status = root.querySelector('#atus-status');
+    const timeRail = root.querySelector('#atus-time-rail');
+    const calendar = root.querySelector('#atus-calendar');
+    const details = root.querySelector('#atus-details');
+    const sourceLink = root.querySelector('#atus-source-link');
+    let position = 0;
+
+    const occupationNames = {
+      1: 'Management',
+      2: 'Business and financial operations',
+      3: 'Computer and mathematical',
+      4: 'Architecture and engineering',
+      5: 'Life, physical, and social science',
+      6: 'Community and social service',
+      7: 'Legal',
+      8: 'Education, training, and library',
+      9: 'Arts, design, entertainment, sports, and media',
+      10: 'Healthcare practitioner and technical',
+      11: 'Healthcare support',
+      12: 'Protective service',
+      13: 'Food preparation and serving',
+      14: 'Building and grounds cleaning and maintenance',
+      15: 'Personal care and service',
+      16: 'Sales and related',
+      17: 'Office and administrative support',
+      18: 'Farming, fishing, and forestry',
+      19: 'Construction and extraction',
+      20: 'Installation, maintenance, and repair',
+      21: 'Production',
+      22: 'Transportation and material moving',
+    };
+    const majorActivity = {
+      '01': 'Personal care',
+      '02': 'Household activities',
+      '03': 'Caring for household members',
+      '04': 'Caring for nonhousehold members',
+      '05': 'Work and work-related activities',
+      '06': 'Education',
+      '07': 'Consumer purchases',
+      '08': 'Professional and personal care services',
+      '09': 'Household services',
+      '10': 'Government services and civic obligations',
+      '11': 'Eating and drinking',
+      '12': 'Socializing, relaxing, and leisure',
+      '13': 'Sports, exercise, and recreation',
+      '14': 'Religious and spiritual activities',
+      '15': 'Volunteer activities',
+      '16': 'Telephone calls',
+      '18': 'Traveling',
+      '50': 'Unclassified activity',
+    };
+    const detailedActivity = {
+      '0101': 'Sleeping', '0102': 'Grooming', '0103': 'Health-related self care', '0104': 'Personal care services',
+      '0201': 'Housework', '0202': 'Food preparation and cleanup', '0203': 'Interior maintenance', '0204': 'Exterior maintenance',
+      '0205': 'Lawn and garden care', '0206': 'Pet and animal care', '0207': 'Vehicle care', '0208': 'Appliance, tool, and toy care', '0209': 'Household management',
+      '0301': 'Caring for household children', '0302': 'Household children’s education', '0303': 'Household children’s health', '0304': 'Caring for household adults', '0305': 'Helping household adults',
+      '0401': 'Caring for nonhousehold children', '0402': 'Caring for nonhousehold adults',
+      '0501': 'Working', '0502': 'Work-related activities', '0503': 'Income-generating activities', '0504': 'Job search and interviewing', '0505': 'Other work activities',
+      '0601': 'Taking class', '0602': 'Extracurricular activities', '0603': 'Research and homework', '0604': 'Education administration',
+      '0701': 'Shopping', '0702': 'Researching purchases', '0703': 'Purchase-related security procedures',
+      '0801': 'Childcare services', '0802': 'Financial services', '0803': 'Legal services', '0804': 'Medical services', '0805': 'Personal care services', '0806': 'Real estate services', '0807': 'Veterinary services',
+      '0901': 'Household services', '0902': 'Home maintenance services', '0903': 'Pet services', '0904': 'Lawn and garden services', '0905': 'Vehicle maintenance services',
+      '1001': 'Government services', '1002': 'Civic obligations and participation',
+      '1101': 'Eating and drinking', '1102': 'Waiting related to eating and drinking',
+      '1201': 'Socializing and communicating', '1202': 'Social events', '1203': 'Relaxing and leisure', '1204': 'Arts and entertainment', '1205': 'Waiting related to socializing and leisure',
+      '1301': 'Sports, exercise, and recreation', '1302': 'Sporting and recreational events', '1303': 'Waiting related to sports and exercise',
+      '1401': 'Religious and spiritual practices', '1501': 'Volunteer administrative support', '1502': 'Volunteer social services', '1503': 'Volunteer civic activities', '1601': 'Telephone calls',
+      '1801': 'Travel related to personal care', '1802': 'Travel related to household activities', '1803': 'Travel related to household care', '1804': 'Travel related to nonhousehold care',
+      '1805': 'Travel related to work', '1806': 'Travel related to education', '1807': 'Travel related to purchases', '1808': 'Travel related to professional services', '1809': 'Travel related to household services',
+      '1810': 'Travel related to government services', '1811': 'Travel related to eating and drinking', '1812': 'Travel related to leisure', '1813': 'Travel related to sports and exercise',
+      '1814': 'Travel related to religious activity', '1815': 'Travel related to volunteering', '1816': 'Travel related to telephone calls', '1818': 'Travel security procedures',
+    };
+    const preciseActivity = {
+      '010101': 'Sleeping', '010102': 'Sleeplessness', '010201': 'Washing, dressing, and grooming oneself', '010301': 'Health-related self care', '010401': 'Personal or private activities',
+      '020101': 'Interior cleaning', '020102': 'Laundry', '020103': 'Sewing, repairing, and maintaining textiles', '020104': 'Storing interior household items',
+      '020201': 'Food and drink preparation', '020202': 'Food presentation', '020203': 'Kitchen and food clean-up',
+      '020301': 'Interior arrangement, decoration, and repairs', '020401': 'Exterior cleaning', '020501': 'Lawn, garden, and houseplant care',
+      '020601': 'Care for animals and pets', '020602': 'Walking, exercising, or playing with animals', '020701': 'Vehicle repair and maintenance',
+      '020801': 'Appliance, tool, and toy repair and maintenance', '020901': 'Financial management', '020902': 'Household and personal organization and planning',
+      '020903': 'Household and personal mail and messages', '020904': 'Household and personal email and messages', '020905': 'Home security',
+      '030101': 'Physical care for household children', '030102': 'Reading to or with household children', '030103': 'Playing with household children',
+      '030104': 'Arts and crafts with household children', '030105': 'Playing sports with household children', '030106': 'Talking with or listening to household children',
+      '030108': 'Organization and planning for household children', '030109': 'Looking after household children', '030110': 'Attending household children’s events',
+      '030111': 'Waiting for or with household children', '030112': 'Picking up or dropping off household children', '030201': 'Homework for household children',
+      '040101': 'Physical care for nonhousehold children', '040103': 'Playing with nonhousehold children', '040507': 'Picking up or dropping off nonhousehold adults',
+      '050101': 'Work, main job', '050102': 'Work, other job', '050103': 'Security procedures related to work', '050104': 'Waiting associated with working',
+      '050201': 'Socializing, relaxing, or leisure as part of job', '050202': 'Eating and drinking as part of job', '050203': 'Sports or exercise as part of job',
+      '050301': 'Income-generating hobbies, crafts, and food', '050399': 'Other income-generating activity', '050401': 'Job search activities', '050403': 'Job interviewing',
+      '060101': 'Taking class for degree, certification, or licensure', '060301': 'Research or homework for class',
+      '070101': 'Grocery shopping', '070102': 'Purchasing gas', '070103': 'Purchasing food outside grocery shopping', '070104': 'Shopping other than groceries, food, or gas',
+      '070105': 'Waiting associated with shopping', '080201': 'Banking', '080401': 'Using health and care services outside the home', '080501': 'Using personal care services',
+      '110101': 'Eating and drinking', '110201': 'Waiting associated with eating and drinking',
+      '120101': 'Socializing and communicating with others', '120201': 'Attending or hosting parties, receptions, or ceremonies',
+      '120301': 'Relaxing or thinking', '120302': 'Tobacco and drug use', '120303': 'Television and movies', '120304': 'Religious television',
+      '120305': 'Listening to the radio', '120306': 'Listening to or playing music', '120307': 'Playing games', '120308': 'Computer use for leisure',
+      '120309': 'Arts and crafts as a hobby', '120310': 'Collecting as a hobby', '120311': 'Hobbies other than arts, crafts, and collecting',
+      '120312': 'Reading for personal interest', '120313': 'Writing for personal interest', '120401': 'Attending performing arts', '120499': 'Other arts and entertainment',
+      '130104': 'Yoga', '130124': 'Walking', '130128': 'Other sports, exercise, or recreation', '130131': 'Attending sporting or recreational events',
+      '130132': 'Waiting associated with sports, exercise, or recreation', '130133': 'Security procedures related to sports, exercise, or recreation', '130134': 'Travel as part of sports, exercise, or recreation',
+      '140101': 'Religious and spiritual practices', '140102': 'Participating in religious education', '150101': 'Volunteer administrative support', '150201': 'Volunteer social services',
+      '160101': 'Telephone calls', '160102': 'Telephone calls using a computer',
+      '180101': 'Travel related to personal care', '180201': 'Travel related to housework', '180202': 'Travel related to food and drink preparation',
+      '180203': 'Travel related to interior maintenance', '180204': 'Travel related to exterior maintenance', '180205': 'Travel related to lawn and garden care',
+      '180206': 'Travel related to care for animals and pets', '180209': 'Travel related to household management',
+      '180301': 'Travel related to caring for household children', '180305': 'Travel related to helping household adults',
+      '180401': 'Travel related to caring for nonhousehold children', '180405': 'Travel related to helping nonhousehold adults',
+      '180501': 'Travel related to working', '180601': 'Travel related to taking class',
+      '180701': 'Travel related to grocery shopping', '180702': 'Travel related to purchasing gas', '180703': 'Travel related to purchasing food outside groceries',
+      '180704': 'Travel related to shopping other than groceries, food, or gas', '180801': 'Travel related to childcare services', '180802': 'Travel related to financial services and banking',
+      '180804': 'Travel related to medical services', '180805': 'Travel related to personal care services', '180905': 'Travel related to vehicle maintenance and repair services',
+      '181101': 'Travel related to eating and drinking', '181201': 'Travel related to socializing and communicating', '181202': 'Travel related to social events',
+      '181203': 'Travel related to relaxing and leisure', '181204': 'Travel related to arts and entertainment', '181301': 'Travel related to sports, exercise, or recreation',
+      '181302': 'Travel related to sporting or recreational events', '181401': 'Travel related to religious or spiritual practices', '181501': 'Travel related to volunteering',
+      '181801': 'Security procedures related to traveling', '189999': 'Traveling, not elsewhere classified',
+      '500101': 'Insufficient detail in reported activity', '500103': 'Missing travel or destination', '500105': 'Respondent declined to provide activity details', '500106': 'Gap or cannot remember activity',
+    };
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
+    }
+
+    function ageBand(age) {
+      if (age < 30) return '15-29';
+      if (age < 45) return '30-44';
+      if (age < 65) return '45-64';
+      return '65+';
+    }
+
+    function timeLabel(offset) {
+      const minute = (240 + offset) % 1440;
+      const hour = Math.floor(minute / 60);
+      const minutePart = minute % 60;
+      const suffix = hour < 12 ? 'AM' : 'PM';
+      const displayHour = hour % 12 || 12;
+      return `${displayHour}:${String(minutePart).padStart(2, '0')} ${suffix}`;
+    }
+
+    function durationLabel(minutes) {
+      const hours = Math.floor(minutes / 60);
+      const remainder = minutes % 60;
+      if (!hours) return `${remainder}m`;
+      if (!remainder) return `${hours}h`;
+      return `${hours}h ${remainder}m`;
+    }
+
+    function activityLabel(code) {
+      return preciseActivity[code] || detailedActivity[code.slice(0, 4)] || majorActivity[code.slice(0, 2)] || 'Other activity';
+    }
+
+    function lifeGroup(code) {
+      const tier = code.slice(0, 2);
+      if (tier === '05' || tier === '06') return 'work';
+      if (['02', '03', '04'].includes(tier)) return 'care';
+      if (tier === '01') return 'personal';
+      if (['11', '12', '13', '14', '15', '16'].includes(tier)) return 'leisure';
+      if (['07', '08', '09', '10', '18'].includes(tier)) return 'out';
+      return 'other';
+    }
+
+    function matchingDiaries() {
+      return diaries.filter(([occupation, sex, age, hasChild, day]) => {
+        return (controls.occupation.value === 'all' || occupation === Number(controls.occupation.value))
+          && (controls.sex.value === 'all' || sex === controls.sex.value)
+          && (controls.age.value === 'all' || ageBand(age) === controls.age.value)
+          && (controls.children.value === 'all' || hasChild === Number(controls.children.value))
+          && (controls.day.value === 'all' || day === controls.day.value);
+      });
+    }
+
+    function renderCalendar(events) {
+      timeRail.innerHTML = Array.from({ length: 25 }, (_, hour) => {
+        const minute = hour * 60;
+        const label = hour === 24 ? '4 AM' : timeLabel(minute).replace(':00', '');
+        return `<span class="atus-hour" style="top:${(minute / 1440) * 100}%">${label}</span>`;
+      }).join('');
+      calendar.innerHTML = events.map(([start, duration, code]) => {
+        const label = activityLabel(code);
+        const meta = `${timeLabel(start)}–${timeLabel(start + duration)} · ${durationLabel(duration)}`;
+        const short = duration < 30;
+        return `<div class="atus-event atus-group-${lifeGroup(code)}${short ? ' is-short' : ''}" role="listitem" style="top:${(start / 1440) * 100}%;height:${(duration / 1440) * 100}%" aria-label="${escapeHtml(`${meta}: ${label}, ATUS code ${code}`)}">${short ? '<span class="sr-only">' + escapeHtml(`${meta}: ${label}`) + '</span>' : `<span class="atus-event-label">${escapeHtml(label)}</span><span class="atus-event-meta text-small">${escapeHtml(meta)}</span>`}</div>`;
+      }).join('');
+      details.innerHTML = events.map(([start, duration, code]) => {
+        const label = activityLabel(code);
+        const meta = `${timeLabel(start)}–${timeLabel(start + duration)} · ${durationLabel(duration)}`;
+        return `<div class="atus-agenda-item atus-group-${lifeGroup(code)}" role="listitem"><span class="atus-agenda-time text-small">${escapeHtml(meta)} · ATUS ${escapeHtml(code)}</span><span>${escapeHtml(label)}</span></div>`;
+      }).join('');
+    }
+
+    function render() {
+      const matches = matchingDiaries();
+      if (!matches.length) {
+        status.innerHTML = '<span class="viz-badge">No matching diary in this included sample</span>';
+        timeRail.innerHTML = '';
+        calendar.innerHTML = '<span class="atus-hour" style="top:50%;right:auto;left:1rem">Try broadening one of the filters.</span>';
+        details.innerHTML = '';
+        controls.next.disabled = true;
+        return;
+      }
+      controls.next.disabled = false;
+      position %= matches.length;
+      const [occupation, sex, age, hasChild, day, events] = matches[position];
+      const workMinutes = events.filter(([, , code]) => code.startsWith('05')).reduce((sum, [, duration]) => sum + duration, 0);
+      const sleepMinutes = events.filter(([, , code]) => code.startsWith('0101')).reduce((sum, [, duration]) => sum + duration, 0);
+      const workTravel = events.filter(([, , code]) => code.startsWith('1805')).reduce((sum, [, duration]) => sum + duration, 0);
+      const profile = `${occupationNames[occupation]} · age ${age} · reported sex: ${sex === 'm' ? 'male' : sex === 'f' ? 'female' : 'not available'} · ${hasChild ? 'own household child under 18' : 'no own household child under 18'} · ${day === 'w' ? 'weekday' : 'weekend'}`;
+      status.innerHTML = `<span class="viz-badge">Diary ${position + 1} of ${matches.length} matches</span><span>${escapeHtml(profile)}</span>`;
+      status.innerHTML += `<span><strong>Work:</strong> ${durationLabel(workMinutes)}</span><span><strong>Sleep:</strong> ${durationLabel(sleepMinutes)}</span><span><strong>Work travel:</strong> ${durationLabel(workTravel)}</span>`;
+      renderCalendar(events);
+    }
+
+    Object.values(controls).slice(0, 5).forEach(control => {
+      control.addEventListener('change', () => {
+        position = 0;
+        render();
+      });
+    });
+    controls.next.addEventListener('click', () => {
+      const matches = matchingDiaries();
+      if (matches.length) {
+        position = (position + 1) % matches.length;
+        render();
+      }
+    });
+    sourceLink.addEventListener('click', event => {
+      if (globalThis.openai?.openExternal) {
+        event.preventDefault();
+        globalThis.openai.openExternal({ href: sourceLink.href });
+      }
+    });
+    render();
+  </script>
+</div>
